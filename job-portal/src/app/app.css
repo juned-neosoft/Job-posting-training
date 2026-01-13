@@ -1,0 +1,11 @@
+main {
+    padding-top: var(--navbar-height);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Ensure components inside main take up remaining space if needed */
+router-outlet+* {
+    flex: 1;
+}

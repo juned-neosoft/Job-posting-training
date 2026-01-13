@@ -1,0 +1,157 @@
+<div class="job-list-container animate-fade-in">
+    <div class="content-wrapper">
+        <!-- Sidebar / Filters -->
+        <aside class="sidebar glass animate-slide-in-left">
+            <div class="sidebar-header">
+                <h2 class="text-gradient font-bold text-xl">Filters</h2>
+                <button class="btn-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12h18M3 6h18M3 18h18" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="filter-section">
+                <label class="filter-label">Search Jobs</label>
+                <div class="search-box">
+                    <input type="text" placeholder="Title, company..." class="search-input">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <h3 class="filter-subtitle">Job Type</h3>
+                <div class="checkbox-list">
+                    <label class="checkbox-item">
+                        <input type="checkbox" checked> <span>Full-time</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox"> <span>Remote</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox"> <span>Contract</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="promo-card glass-premium">
+                    <p class="text-xs text-secondary">Get early access</p>
+                    <p class="font-bold text-sm">Join Pro Membership</p>
+                    <button class="btn btn-primary btn-sm mt-3 w-full">Learn More</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="list-header glass-premium mb-8">
+                <div class="header-info">
+                    <h1 class="text-gradient font-heading text-3xl font-bold">Discover Your Next Role</h1>
+                    <p class="text-secondary mt-1">Found {{ (jobs$ | async)?.length || 0 }} open positions</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-ghost btn-sm mr-2">Sort by: Latest</button>
+                    <a routerLink="/jobs/new" class="btn btn-primary shadow-primary">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4">
+                            </path>
+                        </svg>
+                        Post a Job
+                    </a>
+                </div>
+            </header>
+
+            <!-- Error State -->
+            <div *ngIf="error" class="error-state glass animate-bounce-in">
+                <div class="error-icon">!</div>
+                <p class="error-msg">{{ error.message }}</p>
+                <button class="btn btn-secondary btn-sm mt-4" (click)="ngOnInit()">Try again</button>
+            </div>
+
+            <!-- Job List Grid -->
+            <div class="job-grid" *ngIf="jobs$ | async as jobs">
+                <div *ngFor="let job of jobs; let i = index" class="job-card-premium glass animate-slide-in-up"
+                    [style.animation-delay]="i * 0.05 + 's'">
+
+                    <div class="card-body">
+                        <!-- Company Logo / Initials -->
+                        <div class="company-brand"
+                            [style.background]="'linear-gradient(135deg, var(--color-primary-500), var(--color-accent-400))'">
+                            {{ job.company.substring(0, 1).toUpperCase() }}
+                        </div>
+
+                        <div class="job-info">
+                            <div class="badge-row">
+                                <span class="badge badge-primary">New</span>
+                                <span class="badge badge-secondary">{{ job.location.includes('Remote') ? 'Remote' :
+                                    'On-site' }}</span>
+                            </div>
+                            <h3 class="job-title">{{ job.title }}</h3>
+                            <p class="company-name">{{ job.company }}</p>
+                        </div>
+
+                        <div class="job-meta">
+                            <div class="meta-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                                    <circle cx="12" cy="10" r="3" />
+                                </svg>
+                                <span>{{ job.location }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                    <polyline points="22 4 12 14.01 9 11.01" />
+                                </svg>
+                                <span>{{ job.postedAt | date:'mediumDate' }}</span>
+                            </div>
+                        </div>
+
+                        <div class="card-actions">
+                            <button (click)="toggleFav(job.id)" class="btn btn-outline btn-sm"
+                                [class.active]="job.isFavorite">
+                                <svg *ngIf="!job.isFavorite" class="w-4 h-4 mr-1" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                                    </path>
+                                </svg>
+                                <svg *ngIf="job.isFavorite" class="w-4 h-4 mr-1" fill="currentColor"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                                    </path>
+                                </svg>
+                                {{ job.isFavorite ? 'Saved' : 'Save' }}
+                            </button>
+                            <button class="btn btn-primary btn-sm">Apply Now</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- No Data State -->
+                <div *ngIf="jobs.length === 0 && !loading" class="empty-state glass">
+                    <span class="empty-icon">📂</span>
+                    <p>No jobs found. Try adjusting your filters.</p>
+                </div>
+            </div>
+
+            <!-- Loading & Load More -->
+            <div class="list-footer mt-10">
+                <button *ngIf="!loading" (click)="loadMore()"
+                    class="btn btn-glass-dark w-full py-4 text-base font-bold">
+                    See more opportunities
+                </button>
+
+                <div *ngIf="loading" class="loading-state">
+                    <div class="spinner"></div>
+                    <p class="text-secondary mt-3">Fetching jobs...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
